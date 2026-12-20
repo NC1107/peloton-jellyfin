@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Jellyfin</title>
+<style>
+  :root {
+    --bg: #101010;
+    --panel: #1c1c21;
+    --line: #34343c;
+    --text: #f2f2f4;
+    --muted: #a0a0aa;
+    --accent-from: #aa5cc3;
+    --accent-to: #00a4dc;
+    --error: #ff7a7a;
+    --ok: #7ad99a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Roboto", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  main {
+    width: min(760px, 90vw);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 40px 56px;
+  }
+  .mark {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 36px; font-weight: 600; margin: 0 0 12px; }
+  p { font-size: 20px; line-height: 1.45; color: var(--muted); margin: 0 0 32px; }
+  label { display: block; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .row { display: flex; gap: 16px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 64px;
+    padding: 0 20px;
+    font-size: 24px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent-to); }
+  button {
+    height: 64px;
+    padding: 0 36px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    border: 0;
+    border-radius: 32px;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+  }
+  button:disabled { opacity: 0.5; }
+  button[hidden] { display: none; }
+  button.secondary {
+    flex-shrink: 0;
+    white-space: nowrap;
+    height: 48px;
+    padding: 0 28px;
+    font-size: 16px;
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; }
+  #status { min-height: 28px; margin-top: 16px; font-size: 20px; }
+  #status.error { color: var(--error); }
+  #status.ok { color: var(--ok); }
+  .hint { margin: 0; font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true"></div>
+  <h1>Connect to Jellyfin</h1>
+  <p>Enter the address you use to open Jellyfin in a browser, such as jellyfin.example.com or 192.168.1.10:8096.</p>
+  <form id="form" novalidate>
+    <label for="address">Server address</label>
+    <div class="row">
+      <input id="address" type="text" inputmode="url" autocomplete="off" autocapitalize="none"
+             spellcheck="false" placeholder="jellyfin.example.com">
+      <button id="connect" type="submit">Connect</button>
+    </div>
+  </form>
+  <div id="status" role="status"></div>
+  <footer>
+    <p class="hint">To change servers later, press and hold the round button beside the player.</p>
+    <button id="back" class="secondary" type="button" hidden>Back to Jellyfin</button>
+  </footer>
+</main>
+<script>
+  const address = document.getElementById("address");
+  const connect = document.getElementById("connect");
+  const status = document.getElementById("status");
+
+  const saved = new URLSearchParams(location.search).get("server");
+  address.value = saved || "";
+  const back = document.getElementById("back");
+  back.hidden = !saved;
+  back.addEventListener("click", () => { location.href = saved + "/web/"; });
+
+  function show(message, kind) {
+    status.textContent = message;
+    status.className = kind || "";
+  }
+
+  document.getElementById("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    connect.disabled = true;
+    show("Connecting\u2026");
+    location.href = "jellyfinride://connect?address=" + encodeURIComponent(address.value);
+  });
+
+  // Called by the app once it has tried the address.
+  window.onConnectResult = (ok, message) => {
+    connect.disabled = false;
+    show(message, ok ? "ok" : "error");
+  };
+</script>
+</body>
+</html>
