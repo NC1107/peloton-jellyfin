@@ -76,13 +76,19 @@ adb uninstall app.jellyfinride
 - Peloton only tracks the workout if you hit start workout, same as with youtube.
 - Not tested on the tread or the guide.
 
-## Building
+## Building it yourself
+
+You need jdk 17 or newer and the android sdk, with `ANDROID_HOME` pointing at the sdk.
+Then from the repo you build the debug apk and hand it to the installer:
 
 ```sh
-./gradlew assembleRelease
+./gradlew assembleDebug
+./install/install.sh app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Release builds get signed if there's a `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
-Without it you get an unsigned apk, and `./gradlew assembleDebug` works for testing.
+On windows it's `gradlew.bat assembleDebug` and then `install\install.bat app\build\outputs\apk\debug\app-debug.apk`.
+
+`./gradlew assembleRelease` only makes an installable apk if there's a `keystore.properties` in the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`, otherwise it comes out unsigned.
+A build you make yourself is signed with a different key than the releases, so switching between the two means uninstalling first.
 
 This isn't affiliated with peloton or jellyfin.
