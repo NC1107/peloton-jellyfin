@@ -12,7 +12,7 @@ The youtube tile still works like before.
 ## Quick start
 
 1. On the peloton, turn on usb debugging ([steps below](#1-turn-on-usb-debugging-on-the-peloton)) and plug it into a computer.
-2. Download the zip from the [latest release](https://github.com/NC1107/jellyfin-ride/releases/latest), unzip it, and run `install.sh` (mac or linux) or double click `install.bat` (windows).
+2. Download the zip from the [latest release](https://github.com/NC1107/peloton-jellyfin/releases/latest), unzip it, and run `install.sh` (mac or linux) or double click `install.bat` (windows).
 3. On the bike, open **Entertainment**, tap the jellyfin tile, and type in your server address.
 
 That's pretty much it, the computer isn't needed after that.
@@ -37,7 +37,7 @@ The installer downloads google's `adb` tool on its own if you don't have it alre
 
 ### 2. Run the installer
 
-Download the zip from the [latest release](https://github.com/NC1107/jellyfin-ride/releases/latest) and unzip it.
+Download the zip from the [latest release](https://github.com/NC1107/peloton-jellyfin/releases/latest) and unzip it.
 
 On mac or linux you open a terminal in the unzipped folder and run:
 
