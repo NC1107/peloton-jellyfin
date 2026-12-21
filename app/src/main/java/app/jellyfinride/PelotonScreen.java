@@ -239,7 +239,7 @@ final class PelotonScreen {
             Rect bounds = boundsOf(node);
             if (bounds != null && node.getContentDescription() != null
                     && bounds.top == handoffTile.top && bounds.height() == handoffTile.height()
-                    && !containsBounds(row, bounds)) {
+                    && !row.contains(bounds)) {
                 row.add(bounds);
             }
         }
@@ -252,13 +252,6 @@ final class PelotonScreen {
         int bottom = handoffTile.top - TILE_ROW_GAP_PX;
         int top = heading != null && heading.top < bottom ? heading.top : bottom - handoffTile.height() / 2;
         return new Rect(firstColumn.left, top, lastColumn.right, bottom);
-    }
-
-    private static boolean containsBounds(List<Rect> rects, Rect bounds) {
-        for (Rect rect : rects) {
-            if (rect.equals(bounds)) return true;
-        }
-        return false;
     }
 
     private static AccessibilityNodeInfo largestTextNode(List<AccessibilityNodeInfo> nodes, String text) {
@@ -282,22 +275,23 @@ final class PelotonScreen {
         return null;
     }
 
-    // The video area's own page scrolls past its edges, so its content says nothing about free space.
-    private static void collectOutsideVideo(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out) {
-        if (RIDE_VIDEO_AREA_ID.equals(node.getViewIdResourceName())) return;
-        out.add(node);
-        for (int i = 0; i < node.getChildCount(); i++) {
-            AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null) collectOutsideVideo(child, out);
-        }
-    }
-
     // Peloton's Compose tiles are not found by findAccessibilityNodeInfosByText, so walk the tree.
     private static void collect(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out) {
+        collectSkipping(node, null, out);
+    }
+
+    // The video area's own page scrolls past its edges, so its content says nothing about free space.
+    private static void collectOutsideVideo(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out) {
+        collectSkipping(node, RIDE_VIDEO_AREA_ID, out);
+    }
+
+    private static void collectSkipping(AccessibilityNodeInfo node, String skippedId,
+                                        List<AccessibilityNodeInfo> out) {
+        if (skippedId != null && skippedId.equals(node.getViewIdResourceName())) return;
         out.add(node);
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null) collect(child, out);
+            if (child != null) collectSkipping(child, skippedId, out);
         }
     }
 
