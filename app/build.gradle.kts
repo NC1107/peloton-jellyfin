@@ -54,6 +54,9 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
+        // These flag newer releases as they come out, so an unchanged commit would start failing
+        // later or on another machine; upgrades are done on purpose instead.
+        disable += setOf("OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
     }
 }
 
