@@ -8,3 +8,5 @@ keystore.properties
 .idea/
 *.iml
 dist/
+platform-tools/
+platform-tools.zip

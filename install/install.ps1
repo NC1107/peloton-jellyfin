@@ -13,18 +13,34 @@ function Fail($message) {
     exit 1
 }
 
-$AdbPath = (Get-Command adb -ErrorAction SilentlyContinue).Source
-if (-not $AdbPath) {
-    $local = Join-Path $PSScriptRoot "platform-tools\adb.exe"
-    if (Test-Path $local) { $AdbPath = $local }
-    else { Fail "adb not found. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools" }
-}
-function Adb { & $AdbPath @args }
-
 if (-not $Apk) {
     $Apk = Get-ChildItem $PSScriptRoot -Filter "jellyfin-ride*.apk" | Select-Object -First 1 -ExpandProperty FullName
 }
 if (-not $Apk -or -not (Test-Path $Apk)) { Fail "APK not found. Put jellyfin-ride.apk next to this script or pass its path." }
+
+# Most people installing this have never needed adb, so fetch Google's copy rather than send them off to find it.
+function DownloadPlatformTools {
+    Write-Host "adb not found, downloading Android platform-tools from Google..."
+    $zip = Join-Path $PSScriptRoot "platform-tools.zip"
+    # Windows PowerShell 5.1 defaults to TLS versions Google no longer accepts.
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = "SilentlyContinue"
+    try {
+        Invoke-WebRequest "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile $zip -UseBasicParsing -ErrorAction Stop
+        Expand-Archive $zip -DestinationPath $PSScriptRoot -Force -ErrorAction Stop
+    } catch {
+        Fail "Couldn't download platform-tools. Check the internet connection and run this again."
+    } finally {
+        Remove-Item $zip -ErrorAction SilentlyContinue
+    }
+}
+
+$AdbPath = (Get-Command adb -ErrorAction SilentlyContinue).Source
+if (-not $AdbPath) {
+    $AdbPath = Join-Path $PSScriptRoot "platform-tools\adb.exe"
+    if (-not (Test-Path $AdbPath)) { DownloadPlatformTools }
+}
+function Adb { & $AdbPath @args }
 
 # "serial state" pairs for each device adb sees, limited to ANDROID_SERIAL when that is set.
 function DeviceStates {

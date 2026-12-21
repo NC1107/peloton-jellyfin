@@ -11,8 +11,30 @@ APK="${1:-$(ls "$HERE"/jellyfin-ride*.apk 2>/dev/null | head -n 1)}"
 
 fail() { echo "Error: $*" >&2; exit 1; }
 
-command -v adb >/dev/null || fail "adb not found. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools"
 [ -n "$APK" ] && [ -f "$APK" ] || fail "APK not found. Put jellyfin-ride.apk next to this script or pass its path."
+
+# Most people installing this have never needed adb, so fetch Google's copy rather than send them off to find it.
+download_platform_tools() {
+  local platform
+  case "$(uname -s)" in
+    Darwin) platform=darwin ;;
+    Linux) platform=linux ;;
+    *) fail "adb not found. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools" ;;
+  esac
+  command -v curl >/dev/null && command -v unzip >/dev/null \
+    || fail "adb not found, and curl and unzip are needed to download it. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools"
+  echo "adb not found, downloading Android platform-tools from Google..."
+  local zip="$HERE/platform-tools.zip"
+  curl -fsSL "https://dl.google.com/android/repository/platform-tools-latest-$platform.zip" -o "$zip" \
+    || fail "Couldn't download platform-tools. Check the internet connection and run this again."
+  unzip -qo "$zip" -d "$HERE"
+  rm -f "$zip"
+}
+
+if ! command -v adb >/dev/null; then
+  [ -x "$HERE/platform-tools/adb" ] || download_platform_tools
+  PATH="$HERE/platform-tools:$PATH"
+fi
 
 # "serial state" for each device adb sees, limited to ANDROID_SERIAL when that is set.
 device_states() {
