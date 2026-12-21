@@ -22,8 +22,8 @@ android {
         // Ride tracking relies on usage events that Android 10 introduced.
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     signingConfigs {
@@ -55,4 +55,8 @@ android {
         warningsAsErrors = true
         abortOnError = true
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

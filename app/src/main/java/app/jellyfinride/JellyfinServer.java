@@ -10,12 +10,18 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Finds a Jellyfin server from an address as a rider would type it. */
 final class JellyfinServer {
     private static final int TIMEOUT_MS = 8_000;
     private static final int MAX_RESPONSE_BYTES = 64 * 1024;
+    // Optional scheme, then host and port, then the path; any query or fragment is dropped.
+    private static final Pattern TYPED_ADDRESS =
+            Pattern.compile("(?i)(?:(https?)://)?([^/?#]*)([^?#]*).*");
+    // The web client's own path, so an address copied from a browser points at the server.
+    private static final Pattern WEB_CLIENT_PATH = Pattern.compile("(?i)/web(?:/.*)?$");
 
     final String baseUrl;
     final String name;
@@ -50,18 +56,18 @@ final class JellyfinServer {
         throw lastFailure;
     }
 
-    private static List<String> candidates(String typed) {
-        String address = typed.trim().replaceAll("/+$", "");
-        String lower = address.toLowerCase(Locale.ROOT);
-        int webPath = lower.indexOf("/web");
-        if (webPath >= 0) address = address.substring(0, webPath);
+    static List<String> candidates(String typed) {
+        Matcher parts = TYPED_ADDRESS.matcher(typed.trim());
         List<String> candidates = new ArrayList<>();
-        if (address.isEmpty()) return candidates;
-        if (lower.startsWith("http://") || lower.startsWith("https://")) {
-            candidates.add(address);
+        if (!parts.matches() || parts.group(2).isEmpty()) return candidates;
+        String scheme = parts.group(1);
+        String path = WEB_CLIENT_PATH.matcher(parts.group(3)).replaceFirst("").replaceAll("/+$", "");
+        String server = parts.group(2) + path;
+        if (scheme != null) {
+            candidates.add(scheme + "://" + server);
         } else {
-            candidates.add("https://" + address);
-            candidates.add("http://" + address);
+            candidates.add("https://" + server);
+            candidates.add("http://" + server);
         }
         return candidates;
     }
